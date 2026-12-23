@@ -1,0 +1,13 @@
+.navbar {
+  display: flex;
+  gap: 5px;
+}
+
+.navbar label {
+  font-weight: bold;
+}
+
+.navbar select {
+
+
+}

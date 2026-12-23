@@ -79,3 +79,15 @@ La aplicación no requerirá una cuenta para guardar preferencias. La informaci�
 - Reglas para evitar que la ruleta repita opciones.
 - Estrategia para actualizar la caché de consultas externas cuando cambien los datos de las fuentes.
 - Estructura final de la API del backend.
+
+## Iniziacion 
+
+# FRONT
+1. ng new <project-name>
+2. pnpm exec ng add @angular/material
+
+# BACK
+1. npm init -y
+2. npm install express
+3. npm install dotenv cors
+4. npm install -D typescript tsx @types/node @types/express @types/cors
