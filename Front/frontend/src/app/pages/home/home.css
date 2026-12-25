@@ -1,0 +1,38 @@
+.home-section {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: 5px 10px;
+}
+
+.header-section {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  justify-content: end;
+}
+
+.hero-section {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.home-section::after {
+  content: '';
+  position: fixed;
+  inset: auto 0 0;
+  height: 32vh;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(245, 243, 238, 0.14),
+    rgba(245, 243, 238, 0.04) 45%,
+    transparent
+  );
+}

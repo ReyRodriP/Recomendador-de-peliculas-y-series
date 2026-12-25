@@ -1,11 +1,17 @@
 <div class="navbar">
-  <mat-form-field>
+  <mat-form-field class="country-select" appearance="outline" subscriptSizing="dynamic">
     <mat-label>País</mat-label>
-    <mat-select [formField]="selectedCountry">
+    <mat-select
+      [formField]="selectedCountry"
+      placeholder="Selecciona un país"
+      panelClass="country-panel"
+    >
       @for (country of countries; track country.value) {
         <mat-option [value]="country.value">
-          <img [src]="country.image" alt="" width="24" />
-          {{ country.viewValue }}
+          <span class="country-option">
+            <img class="country-flag" [src]="country.image" alt="" />
+            <span>{{ country.viewValue }}</span>
+          </span>
         </mat-option>
       }
     </mat-select>

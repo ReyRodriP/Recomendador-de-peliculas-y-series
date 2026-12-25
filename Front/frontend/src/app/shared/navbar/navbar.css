@@ -1,13 +1,23 @@
 .navbar {
   display: flex;
-  gap: 5px;
+  align-items: center;
 }
 
-.navbar label {
-  font-weight: bold;
+.country-select {
+  width: min(100%, 280px);
 }
 
-.navbar select {
+.country-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 
-
+.country-flag {
+  display: block;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 18px;
+  border-radius: 2px;
+  object-fit: cover;
 }

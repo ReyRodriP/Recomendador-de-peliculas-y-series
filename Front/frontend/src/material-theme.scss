@@ -5,6 +5,41 @@
 // custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
 
+.navbar .country-select {
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: 12px,
+      outlined-outline-color: #44414d,
+      outlined-hover-outline-color: #9389a5,
+      outlined-focus-outline-color: #bda7ff,
+      outlined-label-text-color: #c3bdcc,
+      outlined-focus-label-text-color: #d0c0ff,
+    )
+  );
+  @include mat.select-overrides(
+    (
+      enabled-trigger-text-color: #f5f3ee,
+      focused-arrow-color: #bda7ff,
+      panel-background-color: #1b1a20,
+    )
+  );
+}
+
+.country-panel {
+  @include mat.select-overrides(
+    (
+      panel-background-color: #1b1a20,
+    )
+  );
+  @include mat.option-overrides(
+    (
+      label-text-color: #f5f3ee,
+      hover-state-layer-color: #bda7ff,
+      selected-state-layer-color: #bda7ff,
+    )
+  );
+}
+
 html {
   height: 100%;
   @include mat.theme(
@@ -23,7 +58,7 @@ body {
   // Default the application to a light color theme. This can be changed to
   // `dark` to enable the dark color theme, or to `light dark` to defer to the
   // user's system settings.
-  color-scheme: light;
+  color-scheme: dark;
 
   // Set a default background, font and text colors for the application using
   // Angular Material's system-level CSS variables. Learn more about these
