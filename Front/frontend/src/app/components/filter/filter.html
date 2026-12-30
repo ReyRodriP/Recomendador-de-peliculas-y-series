@@ -1,0 +1,140 @@
+<dialog
+  #dialog
+  class="filter-dialog"
+  aria-labelledby="filter-title"
+  (close)="onClosed()"
+  (cancel)="onCancel($event)"
+  (click)="onBackdropClick($event)"
+>
+  <div class="filter-content">
+    <header class="filter-header">
+      <div>
+        <p class="filter-eyebrow">Personaliza tu búsqueda</p>
+        <h2 id="filter-title">Filtros</h2>
+      </div>
+      <button type="button" class="icon-button" aria-label="Cerrar filtros" (click)="closeModal()">
+        <i class="bx bx-x" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <nav class="filter-tabs" role="tablist" aria-label="Categorías de filtros">
+      <button type="button" role="tab" [class.active]="activeFilter === 'genres'" [attr.aria-selected]="activeFilter === 'genres'" (click)="setActiveFilter('genres')">
+        <i class="bx bx-category" aria-hidden="true"></i><span>Género</span>
+        @if (selectedGenres.length) { <span class="selection-count">{{ selectedGenres.length }}</span> }
+      </button>
+      <button type="button" role="tab" [class.active]="activeFilter === 'type'" [attr.aria-selected]="activeFilter === 'type'" (click)="setActiveFilter('type')">
+        <i class="bx bx-play-circle" aria-hidden="true"></i><span>Tipo</span>
+        @if (selectedType !== 'all') { <span class="selection-count">1</span> }
+      </button>
+      <button type="button" role="tab" [class.active]="activeFilter === 'platform'" [attr.aria-selected]="activeFilter === 'platform'" (click)="setActiveFilter('platform')">
+        <i class="bx bx-desktop" aria-hidden="true"></i><span>Plataforma</span>
+        @if (selectedPlatforms.length) { <span class="selection-count">{{ selectedPlatforms.length }}</span> }
+      </button>
+      <button type="button" role="tab" [class.active]="activeFilter === 'year'" [attr.aria-selected]="activeFilter === 'year'" (click)="setActiveFilter('year')">
+        <i class="bx bx-calendar" aria-hidden="true"></i><span>Año</span>
+        @if (selectedYear !== 'all') { <span class="selection-count">1</span> }
+      </button>
+      <button type="button" role="tab" [class.active]="activeFilter === 'rating'" [attr.aria-selected]="activeFilter === 'rating'" (click)="setActiveFilter('rating')">
+        <i class="bx bx-shield-quarter" aria-hidden="true"></i><span>Clasificación</span>
+        @if (selectedRating !== 'all') { <span class="selection-count">1</span> }
+      </button>
+    </nav>
+
+    <section class="filter-panel" role="tabpanel">
+      @if (activeFilter === 'genres') {
+        <div class="panel-heading">
+          <div><p class="panel-kicker">Explora por temática</p><h3>¿Qué géneros te interesan?</h3></div>
+          @if (selectedGenres.length) { <button type="button" class="clear-button" (click)="clearGenres()">Limpiar</button> }
+        </div>
+        <div class="option-grid genre-grid">
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('28')" [attr.aria-pressed]="isGenreSelected('28')" (click)="toggleGenre('28', 'Acción')">Acción</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('10759')" [attr.aria-pressed]="isGenreSelected('10759')" (click)="toggleGenre('10759', 'Acción y aventura')">Acción y aventura</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('12')" [attr.aria-pressed]="isGenreSelected('12')" (click)="toggleGenre('12', 'Aventura')">Aventura</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('16')" [attr.aria-pressed]="isGenreSelected('16')" (click)="toggleGenre('16', 'Animación')">Animación</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('35')" [attr.aria-pressed]="isGenreSelected('35')" (click)="toggleGenre('35', 'Comedia')">Comedia</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('80')" [attr.aria-pressed]="isGenreSelected('80')" (click)="toggleGenre('80', 'Crimen')">Crimen</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('99')" [attr.aria-pressed]="isGenreSelected('99')" (click)="toggleGenre('99', 'Documental')">Documental</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('18')" [attr.aria-pressed]="isGenreSelected('18')" (click)="toggleGenre('18', 'Drama')">Drama</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('10751')" [attr.aria-pressed]="isGenreSelected('10751')" (click)="toggleGenre('10751', 'Familia')">Familia</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('14')" [attr.aria-pressed]="isGenreSelected('14')" (click)="toggleGenre('14', 'Fantasía')">Fantasía</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('36')" [attr.aria-pressed]="isGenreSelected('36')" (click)="toggleGenre('36', 'Historia')">Historia</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('27')" [attr.aria-pressed]="isGenreSelected('27')" (click)="toggleGenre('27', 'Terror')">Terror</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('10762')" [attr.aria-pressed]="isGenreSelected('10762')" (click)="toggleGenre('10762', 'Infantil')">Infantil</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('10402')" [attr.aria-pressed]="isGenreSelected('10402')" (click)="toggleGenre('10402', 'Música')">Música</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('9648')" [attr.aria-pressed]="isGenreSelected('9648')" (click)="toggleGenre('9648', 'Misterio')">Misterio</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('10763')" [attr.aria-pressed]="isGenreSelected('10763')" (click)="toggleGenre('10763', 'Noticias')">Noticias</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('10764')" [attr.aria-pressed]="isGenreSelected('10764')" (click)="toggleGenre('10764', 'Reality')">Reality</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('10749')" [attr.aria-pressed]="isGenreSelected('10749')" (click)="toggleGenre('10749', 'Romance')">Romance</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('878')" [attr.aria-pressed]="isGenreSelected('878')" (click)="toggleGenre('878', 'Ciencia ficción')">Ciencia ficción</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('10765')" [attr.aria-pressed]="isGenreSelected('10765')" (click)="toggleGenre('10765', 'Sci-Fi y fantasía')">Sci-Fi y fantasía</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('10766')" [attr.aria-pressed]="isGenreSelected('10766')" (click)="toggleGenre('10766', 'Telenovela')">Telenovela</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('10767')" [attr.aria-pressed]="isGenreSelected('10767')" (click)="toggleGenre('10767', 'Talk Show')">Talk Show</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('53')" [attr.aria-pressed]="isGenreSelected('53')" (click)="toggleGenre('53', 'Suspenso')">Suspenso</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('10770')" [attr.aria-pressed]="isGenreSelected('10770')" (click)="toggleGenre('10770', 'Película de TV')">Película de TV</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('10752')" [attr.aria-pressed]="isGenreSelected('10752')" (click)="toggleGenre('10752', 'Bélica')">Bélica</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('10768')" [attr.aria-pressed]="isGenreSelected('10768')" (click)="toggleGenre('10768', 'Guerra y política')">Guerra y política</button>
+          <button type="button" class="option-chip" [class.selected]="isGenreSelected('37')" [attr.aria-pressed]="isGenreSelected('37')" (click)="toggleGenre('37', 'Western')">Western</button>
+        </div>
+      }
+
+      @if (activeFilter === 'type') {
+        <div class="panel-heading"><div><p class="panel-kicker">Formato</p><h3>¿Qué quieres ver?</h3></div></div>
+        <div class="choice-grid">
+          <button type="button" class="choice-card" [class.selected]="selectedType === 'all'" [attr.aria-pressed]="selectedType === 'all'" (click)="selectedType = 'all'"><i class="bx bx-grid-alt" aria-hidden="true"></i><strong>Ambos</strong><span>Películas y series</span></button>
+          <button type="button" class="choice-card" [class.selected]="selectedType === 'movie'" [attr.aria-pressed]="selectedType === 'movie'" (click)="selectedType = 'movie'"><i class="bx bx-movie" aria-hidden="true"></i><strong>Películas</strong><span>Solo largometrajes</span></button>
+          <button type="button" class="choice-card" [class.selected]="selectedType === 'tv'" [attr.aria-pressed]="selectedType === 'tv'" (click)="selectedType = 'tv'"><i class="bx bx-tv" aria-hidden="true"></i><strong>Series</strong><span>Programas y temporadas</span></button>
+        </div>
+      }
+
+      @if (activeFilter === 'platform') {
+        <div class="panel-heading">
+          <div><p class="panel-kicker">Dónde verlo</p><h3>Selecciona una plataforma</h3></div>
+          @if (selectedPlatforms.length) { <button type="button" class="clear-button" (click)="clearPlatforms()">Limpiar</button> }
+        </div>
+        <div class="choice-grid platform-grid">
+          <button type="button" class="platform-card" [class.selected]="isPlatformSelected('8')" [attr.aria-pressed]="isPlatformSelected('8')" (click)="togglePlatform('8', 'Netflix')"><span class="platform-mark netflix">N</span><strong>Netflix</strong></button>
+          <button type="button" class="platform-card" [class.selected]="isPlatformSelected('9')" [attr.aria-pressed]="isPlatformSelected('9')" (click)="togglePlatform('9', 'Prime Video')"><span class="platform-mark prime">P</span><strong>Prime Video</strong></button>
+          <button type="button" class="platform-card" [class.selected]="isPlatformSelected('337')" [attr.aria-pressed]="isPlatformSelected('337')" (click)="togglePlatform('337', 'Disney+')"><span class="platform-mark disney">D+</span><strong>Disney+</strong></button>
+          <button type="button" class="platform-card" [class.selected]="isPlatformSelected('350')" [attr.aria-pressed]="isPlatformSelected('350')" (click)="togglePlatform('350', 'Apple TV+')"><span class="platform-mark apple">A</span><strong>Apple TV+</strong></button>
+          <button type="button" class="platform-card" [class.selected]="isPlatformSelected('1899')" [attr.aria-pressed]="isPlatformSelected('1899')" (click)="togglePlatform('1899', 'Max')"><span class="platform-mark max">M</span><strong>Max</strong></button>
+          <button type="button" class="platform-card" [class.selected]="isPlatformSelected('531')" [attr.aria-pressed]="isPlatformSelected('531')" (click)="togglePlatform('531', 'Paramount+')"><span class="platform-mark paramount">P+</span><strong>Paramount+</strong></button>
+          <button type="button" class="platform-card" [class.selected]="isPlatformSelected('283')" [attr.aria-pressed]="isPlatformSelected('283')" (click)="togglePlatform('283', 'Crunchyroll')"><span class="platform-mark crunchyroll">C</span><strong>Crunchyroll</strong></button>
+          <button type="button" class="platform-card" [class.selected]="isPlatformSelected('167')" [attr.aria-pressed]="isPlatformSelected('167')" (click)="togglePlatform('167', 'Claro video')"><span class="platform-mark claro">C</span><strong>Claro video</strong></button>
+        </div>
+      }
+
+      @if (activeFilter === 'year') {
+        <div class="panel-heading"><div><p class="panel-kicker">Periodo de lanzamiento</p><h3>¿De qué época?</h3></div></div>
+        <div class="option-grid year-grid">
+          <button type="button" class="year-option" [class.selected]="selectedYear === 'all'" [attr.aria-pressed]="selectedYear === 'all'" (click)="selectedYear = 'all'"><strong>Cualquier año</strong><span>Sin límite</span></button>
+          <button type="button" class="year-option" [class.selected]="selectedYear === '2026'" [attr.aria-pressed]="selectedYear === '2026'" (click)="selectedYear = '2026'"><strong>2026</strong><span>Estrenos recientes</span></button>
+          <button type="button" class="year-option" [class.selected]="selectedYear === '2025'" [attr.aria-pressed]="selectedYear === '2025'" (click)="selectedYear = '2025'"><strong>2025</strong><span>Último año</span></button>
+          <button type="button" class="year-option" [class.selected]="selectedYear === '2020-2029'" [attr.aria-pressed]="selectedYear === '2020-2029'" (click)="selectedYear = '2020-2029'"><strong>2020–2029</strong><span>Década actual</span></button>
+          <button type="button" class="year-option" [class.selected]="selectedYear === '2010-2019'" [attr.aria-pressed]="selectedYear === '2010-2019'" (click)="selectedYear = '2010-2019'"><strong>2010–2019</strong><span>Años 2010</span></button>
+          <button type="button" class="year-option" [class.selected]="selectedYear === '2000-2009'" [attr.aria-pressed]="selectedYear === '2000-2009'" (click)="selectedYear = '2000-2009'"><strong>2000–2009</strong><span>Años 2000</span></button>
+          <button type="button" class="year-option" [class.selected]="selectedYear === '1990-1999'" [attr.aria-pressed]="selectedYear === '1990-1999'" (click)="selectedYear = '1990-1999'"><strong>1990–1999</strong><span>Clásicos modernos</span></button>
+          <button type="button" class="year-option" [class.selected]="selectedYear === 'before-1990'" [attr.aria-pressed]="selectedYear === 'before-1990'" (click)="selectedYear = 'before-1990'"><strong>Antes de 1990</strong><span>Clásicos</span></button>
+        </div>
+      }
+
+      @if (activeFilter === 'rating') {
+        <div class="panel-heading"><div><p class="panel-kicker">Contenido recomendado</p><h3>Elige una clasificación</h3></div></div>
+        <div class="option-grid rating-grid">
+          <button type="button" class="rating-option" [class.selected]="selectedRating === 'all'" [attr.aria-pressed]="selectedRating === 'all'" (click)="selectedRating = 'all'"><span class="rating-badge">TODAS</span><strong>Cualquiera</strong></button>
+          <button type="button" class="rating-option" [class.selected]="selectedRating === 'G'" [attr.aria-pressed]="selectedRating === 'G'" (click)="selectedRating = 'G'"><span class="rating-badge">G</span><strong>Todo público</strong></button>
+          <button type="button" class="rating-option" [class.selected]="selectedRating === 'PG-13'" [attr.aria-pressed]="selectedRating === 'PG-13'" (click)="selectedRating = 'PG-13'"><span class="rating-badge">13+</span><strong>Mayores de 13</strong></button>
+          <button type="button" class="rating-option" [class.selected]="selectedRating === '16+'" [attr.aria-pressed]="selectedRating === '16+'" (click)="selectedRating = '16+'"><span class="rating-badge">16+</span><strong>Mayores de 16</strong></button>
+          <button type="button" class="rating-option" [class.selected]="selectedRating === 'R'" [attr.aria-pressed]="selectedRating === 'R'" (click)="selectedRating = 'R'"><span class="rating-badge">18+</span><strong>Mayores de 18</strong></button>
+        </div>
+      }
+    </section>
+
+    <footer class="filter-footer">
+      <button type="button" class="reset-button" (click)="resetFilters()"><i class="bx bx-reset" aria-hidden="true"></i>Restablecer</button>
+      <div class="footer-actions">
+        <button type="button" class="close-button" (click)="closeModal()">Cerrar</button>
+        <button type="button" class="apply-button" (click)="applyFilters()">Aplicar filtros</button>
+      </div>
+    </footer>
+  </div>
+</dialog>

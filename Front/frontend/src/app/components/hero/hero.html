@@ -37,7 +37,11 @@
       </button>
     </div>
 
-    <button class="filter-button" type="button">
+    <button class="filter-button" 
+            type="button"
+            aria-haspopup="dialog"
+            (click)="openFilters.emit()"
+            >
       <i class="bx bx-configure" aria-hidden="true"></i>
       <span>Filtros</span>
     </button>

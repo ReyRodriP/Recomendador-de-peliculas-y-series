@@ -5,6 +5,8 @@
   </div>
 
   <div class="hero-section">
-    <app-hero></app-hero>
+    <app-hero (openFilters)="openFilterDialog()"></app-hero>
   </div>
+
+  <app-filter (closed)="onFilterDialogClosed()"></app-filter>
 </section>
