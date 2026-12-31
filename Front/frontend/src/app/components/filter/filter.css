@@ -3,6 +3,9 @@
 }
 
 .filter-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
   width: min(920px, calc(100vw - 32px));
   height: min(680px, calc(100dvh - 32px));
   max-width: none;
@@ -135,6 +138,40 @@
   scrollbar-color: #514c61 transparent;
 }
 
+.panel-message {
+  grid-column: 1 / -1;
+  color: rgba(245, 243, 238, 0.68);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.error-message {
+  color: #ffaaa7;
+}
+
+.year-input-label {
+  display: block;
+  margin-bottom: 8px;
+  color: rgba(245, 243, 238, 0.68);
+  font-size: 0.85rem;
+}
+
+.year-input {
+  width: min(280px, 100%);
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid rgba(245, 243, 238, 0.16);
+  border-radius: 10px;
+  background: #202027;
+  color: #f5f3ee;
+  font: inherit;
+}
+
+.year-input:focus-visible {
+  outline: 2px solid #c7b6f2;
+  outline-offset: 2px;
+}
+
 .panel-heading {
   display: flex;
   align-items: end;
@@ -196,13 +233,10 @@
 }
 
 .choice-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.choice-card,
-.platform-card,
-.year-option,
-.rating-option {
+.choice-card {
   border: 1px solid rgba(245, 243, 238, 0.1);
   background: #202027;
   color: #f5f3ee;
@@ -237,119 +271,15 @@
   font-size: 0.78rem;
 }
 
-.choice-card:hover,
-.platform-card:hover,
-.year-option:hover,
-.rating-option:hover {
+.choice-card:hover {
   transform: translateY(-2px);
   border-color: rgba(199, 182, 242, 0.42);
 }
 
-.choice-card.selected,
-.platform-card.selected,
-.year-option.selected,
-.rating-option.selected {
+.choice-card.selected {
   border-color: #c7b6f2;
   background: rgba(199, 182, 242, 0.12);
   box-shadow: inset 0 0 0 1px #c7b6f2;
-}
-
-.platform-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.platform-card {
-  display: flex;
-  min-height: 92px;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 12px;
-  text-align: left;
-}
-
-.platform-card strong {
-  line-height: 1.2;
-}
-
-.platform-mark {
-  display: inline-grid;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
-  place-items: center;
-  border-radius: 10px;
-  background: #37343f;
-  font-size: 1.05rem;
-  font-weight: 800;
-}
-
-.platform-mark.netflix { background: #7d1823; }
-.platform-mark.prime { background: #2375a6; }
-.platform-mark.disney { background: #334c96; }
-.platform-mark.apple { background: #e9e7e2; color: #15151a; }
-.platform-mark.max { background: #5d43a7; }
-.platform-mark.paramount { background: #3154a3; }
-.platform-mark.crunchyroll { background: #d66b26; }
-.platform-mark.claro { background: #a12e32; }
-
-.year-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.year-option {
-  display: flex;
-  min-height: 92px;
-  flex-direction: column;
-  align-items: start;
-  justify-content: center;
-  padding: 14px;
-  border-radius: 12px;
-  text-align: left;
-}
-
-.year-option strong {
-  font-size: 0.95rem;
-}
-
-.year-option span {
-  margin-top: 5px;
-  color: rgba(245, 243, 238, 0.48);
-  font-size: 0.72rem;
-}
-
-.rating-grid {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
-.rating-option {
-  display: flex;
-  min-height: 118px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  border-radius: 12px;
-  text-align: center;
-}
-
-.rating-badge {
-  display: inline-grid;
-  min-width: 48px;
-  height: 48px;
-  padding: 0 8px;
-  place-items: center;
-  border: 2px solid #c7b6f2;
-  border-radius: 50%;
-  color: #c7b6f2;
-  font-size: 0.72rem;
-  font-weight: 800;
-}
-
-.rating-option strong {
-  max-width: 100px;
-  font-size: 0.78rem;
-  line-height: 1.25;
 }
 
 .filter-footer {
@@ -415,13 +345,15 @@
   border-color: #d8ccf8;
 }
 
+.apply-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .icon-button:focus-visible,
 .filter-tabs button:focus-visible,
 .option-chip:focus-visible,
 .choice-card:focus-visible,
-.platform-card:focus-visible,
-.year-option:focus-visible,
-.rating-option:focus-visible,
 .reset-button:focus-visible,
 .close-button:focus-visible,
 .apply-button:focus-visible {
@@ -431,6 +363,7 @@
 
 @media (max-width: 760px) {
   .filter-dialog {
+    inset: auto 0 0;
     width: 100vw;
     height: min(820px, 92dvh);
     margin: auto 0 0;
@@ -457,13 +390,7 @@
     padding: 18px 16px;
   }
 
-  .genre-grid,
-  .year-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .platform-grid,
-  .rating-grid {
+  .genre-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -507,10 +434,7 @@
     white-space: nowrap;
   }
 
-  .genre-grid,
-  .year-grid,
-  .platform-grid,
-  .rating-grid {
+  .genre-grid {
     grid-template-columns: 1fr 1fr;
   }
 }

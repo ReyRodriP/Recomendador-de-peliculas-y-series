@@ -3,6 +3,7 @@
     <mat-label>País</mat-label>
     <mat-select
       [formField]="selectedCountry"
+      (selectionChange)="onCountryChange($event.value)"
       placeholder="Selecciona un país"
       panelClass="country-panel"
     >

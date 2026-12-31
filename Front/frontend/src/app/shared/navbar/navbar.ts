@@ -1,7 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
+import { RegionService } from '../../../core/services/region.service';
 
 interface country {
   image: string;
@@ -16,7 +17,9 @@ interface country {
   templateUrl: './navbar.html',
 })
 export class Navbar {
-  protected selectedCountry = form(signal(''));
+  private readonly regionService = inject(RegionService);
+  private readonly selectedCountryValue = signal(this.regionService.region());
+  protected selectedCountry = form(this.selectedCountryValue);
 
   protected countries: country[] = [
     { image: '/flags/do.svg', value: 'DO', viewValue: 'República Dominicana' },
@@ -25,4 +28,9 @@ export class Navbar {
     { image: '/flags/es.svg', value: 'ES', viewValue: 'España' },
     { image: '/flags/ru.svg', value: 'RU', viewValue: 'Rusia' },
   ];
+
+  protected onCountryChange(region: string): void {
+    this.selectedCountryValue.set(region);
+    this.regionService.setRegion(region);
+  }
 }

@@ -1,82 +1,134 @@
-import { Component, output, ViewChild, ElementRef } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, DestroyRef, ElementRef, inject, output, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ApiService } from '../../../core/services/api.service';
+import type { DiscoverFilters, Genre, MediaType } from '../../../core/models/movie.model';
+
+type FilterSelection = Pick<DiscoverFilters, 'type' | 'genres' | 'year'>;
 
 @Component({
-  imports: [],
   selector: 'app-filter',
   styleUrl: './filter.css',
   templateUrl: './filter.html',
 })
 export class Filter {
   readonly closed = output<void>();
+  readonly applied = output<FilterSelection>();
 
   @ViewChild('dialog', { static: true })
   private dialog!: ElementRef<HTMLDialogElement>;
 
+  private readonly api = inject(ApiService);
+  private readonly destroyRef = inject(DestroyRef);
+
   protected activeFilter: 'genres' | 'type' | 'platform' | 'year' | 'rating' = 'genres';
-  protected selectedGenres: string[] = [];
-  protected selectedGenreNames: string[] = [];
-  protected selectedType = 'all';
-  protected selectedPlatforms: string[] = [];
-  protected selectedPlatformNames: string[] = [];
-  protected selectedYear = 'all';
-  protected selectedRating = 'all';
+  protected genres: Genre[] = [];
+  protected genresLoading = false;
+  protected genresError: string | null = null;
+  protected validationMessage: string | null = null;
+  protected selectedGenres: number[] = [];
+  protected selectedType: MediaType = 'movie';
+  protected selectedYear: number | null = null;
+  protected readonly maxYear = new Date().getFullYear() + 2;
+
+  constructor() {
+    this.loadGenres();
+  }
 
   protected setActiveFilter(filter: 'genres' | 'type' | 'platform' | 'year' | 'rating'): void {
     this.activeFilter = filter;
   }
 
-  protected isGenreSelected(id: string): boolean {
+  protected isGenreSelected(id: number): boolean {
     return this.selectedGenres.includes(id);
   }
 
-  protected toggleGenre(id: string, name: string): void {
+  protected toggleGenre(id: number): void {
     if (this.isGenreSelected(id)) {
       this.selectedGenres = this.selectedGenres.filter((genreId) => genreId !== id);
-      this.selectedGenreNames = this.selectedGenreNames.filter((genreName) => genreName !== name);
       return;
     }
 
     this.selectedGenres = [...this.selectedGenres, id];
-    this.selectedGenreNames = [...this.selectedGenreNames, name];
   }
 
   protected clearGenres(): void {
     this.selectedGenres = [];
-    this.selectedGenreNames = [];
   }
 
-  protected isPlatformSelected(id: string): boolean {
-    return this.selectedPlatforms.includes(id);
+  protected setType(type: MediaType): void {
+    if (this.selectedType === type) return;
+    this.selectedType = type;
+    this.clearGenres();
+    this.validationMessage = null;
+    this.loadGenres();
   }
 
-  protected togglePlatform(id: string, name: string): void {
-    if (this.isPlatformSelected(id)) {
-      this.selectedPlatforms = this.selectedPlatforms.filter((platformId) => platformId !== id);
-      this.selectedPlatformNames = this.selectedPlatformNames.filter((platformName) => platformName !== name);
-      return;
-    }
-
-    this.selectedPlatforms = [...this.selectedPlatforms, id];
-    this.selectedPlatformNames = [...this.selectedPlatformNames, name];
-  }
-
-  protected clearPlatforms(): void {
-    this.selectedPlatforms = [];
-    this.selectedPlatformNames = [];
+  protected setYear(event: Event): void {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    this.selectedYear = event.target.value ? Number(event.target.value) : null;
   }
 
   protected resetFilters(): void {
-    this.selectedGenres = [];
-    this.selectedGenreNames = [];
-    this.selectedType = 'all';
-    this.selectedPlatforms = [];
-    this.selectedPlatformNames = [];
-    this.selectedYear = 'all';
-    this.selectedRating = 'all';
+    this.clearGenres();
+    this.selectedYear = null;
+    this.validationMessage = null;
+    this.setType('movie');
   }
 
   protected applyFilters(): void {
+    if (!this.selectedGenres.length) {
+      this.validationMessage = 'Selecciona al menos un género para buscar.';
+      return;
+    }
+
+    if (
+      this.selectedYear !== null &&
+      (!Number.isInteger(this.selectedYear) ||
+        this.selectedYear < 1900 ||
+        this.selectedYear > this.maxYear)
+    ) {
+      this.validationMessage = `El año debe estar entre 1900 y ${this.maxYear}.`;
+      return;
+    }
+
+    this.validationMessage = null;
+    this.applied.emit({
+      type: this.selectedType,
+      genres: [...this.selectedGenres],
+      ...(this.selectedYear === null ? {} : { year: this.selectedYear }),
+    });
     this.closeModal();
+  }
+
+  protected reloadGenres(): void {
+    this.loadGenres();
+  }
+
+  private loadGenres(): void {
+    const type = this.selectedType;
+    this.genresLoading = true;
+    this.genresError = null;
+    this.api
+      .getGenres(type)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (genres) => {
+          if (this.selectedType === type) this.genres = genres;
+        },
+        error: (error: unknown) => {
+          if (this.selectedType === type) {
+            this.genresError =
+              error instanceof HttpErrorResponse
+                ? (error.error?.error?.message ?? error.message)
+                : 'No se pudieron cargar los géneros.';
+            this.genresLoading = false;
+          }
+        },
+        complete: () => {
+          if (this.selectedType === type) this.genresLoading = false;
+        },
+      });
   }
 
   open(): void {
