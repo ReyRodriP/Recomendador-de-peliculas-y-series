@@ -1,0 +1,118 @@
+<dialog #dialog class="detail-dialog" aria-labelledby="detail-title" (close)="onClosed()" (click)="onBackdropClick($event)">
+  <article class="detail-content">
+    <header class="detail-header">
+      <p>Detalles del título</p>
+      <button type="button" class="detail-close" aria-label="Cerrar detalles" (click)="close()">
+        <i class="bx bx-x" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    @if (summary().backdropUrl) {
+      <div class="detail-backdrop">
+        <img [src]="summary().backdropUrl" alt="" aria-hidden="true">
+      </div>
+    }
+
+    <div class="detail-main">
+      @if (summary().posterUrl) {
+        <img class="detail-poster" [src]="summary().posterUrl" [alt]="'Póster de ' + summary().title">
+      } @else {
+        <div class="detail-poster poster-placeholder" role="img" aria-label="Póster no disponible">
+          <i class="bx bx-movie" aria-hidden="true"></i>
+          <span>Sin póster</span>
+        </div>
+      }
+
+      <div class="detail-copy">
+        <p class="detail-type">{{ summary().mediaType === 'movie' ? 'Película' : 'Serie' }}</p>
+        <h1 id="detail-title">{{ summary().title }}</h1>
+        @if (titleDetails()?.tagline) {
+          <p class="detail-tagline">{{ titleDetails()?.tagline }}</p>
+        }
+
+        <div class="detail-meta">
+          @if (summary().year) { <span>{{ summary().year }}</span> }
+          <span class="detail-rating"><i class="bx bxs-star" aria-hidden="true"></i>{{ summary().rating | number:'1.1-1' }}</span>
+            @if (titleDetails(); as details) {
+              @if (details.runtime !== null) {
+                <span>
+                  {{ formatRuntime(details.runtime) }}{{ summary().mediaType === 'tv' ? ' por episodio' : '' }}
+                </span>
+              }
+              @if (details.seasonCount !== null) {
+                <span>{{ details.seasonCount }} temporadas</span>
+              }
+            }
+        </div>
+
+        @if (titleDetails()?.genres?.length) {
+          <div class="detail-genres" aria-label="Géneros">
+            @for (genre of titleDetails()?.genres; track genre.id) {
+              <span>{{ genre.name }}</span>
+            }
+          </div>
+        }
+
+        <p class="detail-overview">
+          {{ titleDetails()?.overview || summary().overview || 'No hay descripción disponible.' }}
+        </p>
+        @if (titleDetails()?.status) {
+          <p class="detail-status">Estado: {{ titleDetails()?.status }}</p>
+        }
+      </div>
+    </div>
+
+    <section class="availability-section" aria-labelledby="availability-title">
+      <div class="availability-heading">
+        <div>
+          <p class="detail-type">Disponibilidad por región</p>
+          <h2 id="availability-title">Dónde verlo</h2>
+        </div>
+        @if (providerAvailability()) {
+          <span class="region-code">{{ providerAvailability()?.region }}</span>
+        }
+      </div>
+
+      @if (loading()) {
+        <p class="availability-message" role="status">Cargando detalles y disponibilidad...</p>
+      } @else if (error()) {
+        <div class="availability-message error-message" role="alert">
+          <span>{{ error() }}</span>
+          <button type="button" class="retry-button" (click)="retry.emit()">Reintentar</button>
+        </div>
+      } @else if (providerAvailability(); as availability) {
+        @if (providerGroups().length) {
+          <div class="provider-groups">
+            @for (group of providerGroups(); track group.label) {
+              <div class="provider-group">
+                <h3>{{ group.label }}</h3>
+                <div class="provider-list">
+                  @for (provider of group.providers; track provider.id) {
+                    <div class="provider">
+                      @if (provider.logoUrl) {
+                        <img [src]="provider.logoUrl" [alt]="provider.name" loading="lazy">
+                      } @else {
+                        <span class="provider-initial">{{ provider.name.slice(0, 1) }}</span>
+                      }
+                      <span>{{ provider.name }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+          @if (availability.link) {
+            <a class="provider-link" [href]="availability.link" target="_blank" rel="noopener noreferrer">
+              Ver todas las opciones de disponibilidad
+              <i class="bx bx-link-external" aria-hidden="true"></i>
+            </a>
+          }
+        } @else {
+          <p class="availability-message">
+            TMDB no indica disponibilidad para este título en {{ availability.region }}.
+          </p>
+        }
+      }
+    </section>
+  </article>
+</dialog>

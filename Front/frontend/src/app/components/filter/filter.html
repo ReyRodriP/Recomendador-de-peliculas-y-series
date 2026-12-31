@@ -45,15 +45,23 @@
           @if (selectedGenres.length) { <button type="button" class="clear-button" (click)="clearGenres()">Limpiar</button> }
         </div>
         <div class="option-grid genre-grid">
-          @if (genresLoading) {
-            <p class="panel-message">Cargando géneros...</p>
-          } @else if (genresError) {
-            <p class="panel-message error-message" role="alert">{{ genresError }}</p>
+          @if (genresLoading()) {
+            <div class="genre-loading" role="status" aria-label="Cargando géneros">
+              <span class="loading-spinner" aria-hidden="true"></span>
+              <span>Cargando géneros...</span>
+              <div class="genre-skeletons" aria-hidden="true">
+                @for (skeleton of genreSkeletons; track skeleton) {
+                  <span class="genre-skeleton"></span>
+                }
+              </div>
+            </div>
+          } @else if (genresError()) {
+            <p class="panel-message error-message" role="alert">{{ genresError() }}</p>
             <button type="button" class="clear-button" (click)="reloadGenres()">Reintentar</button>
-          } @else if (!genres.length) {
+          } @else if (!genres().length) {
             <p class="panel-message">No hay géneros disponibles para este tipo de contenido.</p>
           } @else {
-            @for (genre of genres; track genre.id) {
+            @for (genre of genres(); track genre.id) {
               <button
                 type="button"
                 class="option-chip"
@@ -82,7 +90,11 @@
       @if (activeFilter === 'year') {
         <div class="panel-heading"><div><p class="panel-kicker">Año de lanzamiento</p><h3>¿De qué año?</h3></div></div>
         <label class="year-input-label" for="release-year">Año exacto (opcional)</label>
-        <input id="release-year" class="year-input" type="number" min="1900" [max]="maxYear" [value]="selectedYear ?? ''" (input)="setYear($event)" placeholder="Por ejemplo, 2024">
+        <div class="year-input-wrapper">
+          <i class="bx bx-calendar" aria-hidden="true"></i>
+          <input id="release-year" class="year-input" type="number" min="1900" [max]="maxYear" [value]="selectedYear ?? ''" (input)="setYear($event)" placeholder="Por ejemplo, 2024">
+        </div>
+        <p class="year-help">Escribe el año exacto de estreno.</p>
       }
 
       @if (activeFilter === 'rating') {
@@ -97,7 +109,7 @@
       <button type="button" class="reset-button" (click)="resetFilters()"><i class="bx bx-reset" aria-hidden="true"></i>Restablecer</button>
       <div class="footer-actions">
         <button type="button" class="close-button" (click)="closeModal()">Cerrar</button>
-        <button type="button" class="apply-button" [disabled]="genresLoading || !!genresError" (click)="applyFilters()">Aplicar filtros</button>
+        <button type="button" class="apply-button" [disabled]="genresLoading() || !!genresError()" (click)="applyFilters()">Aplicar filtros</button>
       </div>
     </footer>
   </div>

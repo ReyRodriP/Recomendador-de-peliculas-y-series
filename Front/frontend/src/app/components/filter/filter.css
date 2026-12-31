@@ -145,31 +145,117 @@
   line-height: 1.5;
 }
 
+.genre-loading {
+  display: flex;
+  grid-column: 1 / -1;
+  min-height: 190px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid rgba(245, 243, 238, 0.1);
+  border-radius: 14px;
+  background: #202027;
+  color: rgba(245, 243, 238, 0.72);
+  font-size: 0.85rem;
+}
+
+.loading-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid rgba(245, 243, 238, 0.16);
+  border-top-color: #c7b6f2;
+  border-radius: 50%;
+  animation: spin 750ms linear infinite;
+}
+
+.genre-skeletons {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.genre-skeleton {
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(100deg, #2a2931 25%, #37343f 45%, #2a2931 65%);
+  background-size: 220% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
 .error-message {
   color: #ffaaa7;
 }
 
 .year-input-label {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 9px;
   color: rgba(245, 243, 238, 0.68);
   font-size: 0.85rem;
 }
 
+.year-input-wrapper {
+  position: relative;
+  width: min(360px, 100%);
+}
+
+.year-input-wrapper > i {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  color: #c7b6f2;
+  font-size: 1.2rem;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
 .year-input {
-  width: min(280px, 100%);
-  min-height: 46px;
-  padding: 10px 12px;
-  border: 1px solid rgba(245, 243, 238, 0.16);
-  border-radius: 10px;
-  background: #202027;
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 14px 10px 44px;
+  border: 1px solid rgba(199, 182, 242, 0.24);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #24232b, #1e1d24);
   color: #f5f3ee;
   font: inherit;
+  font-size: 0.92rem;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.year-input:hover {
+  border-color: rgba(199, 182, 242, 0.52);
 }
 
 .year-input:focus-visible {
-  outline: 2px solid #c7b6f2;
-  outline-offset: 2px;
+  border-color: #c7b6f2;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(199, 182, 242, 0.14);
+}
+
+.year-input::-webkit-inner-spin-button,
+.year-input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.year-help {
+  margin-top: 8px;
+  color: rgba(245, 243, 238, 0.48);
+  font-size: 0.75rem;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -220% 0;
+  }
 }
 
 .panel-heading {
@@ -391,6 +477,10 @@
   }
 
   .genre-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .genre-skeletons {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 

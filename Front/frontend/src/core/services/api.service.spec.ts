@@ -60,4 +60,27 @@ describe('ApiService', () => {
     expect(request.request.params.get('rating')).toBeNull();
     request.flush({ page: 2, results: [], totalResults: 0, totalPages: 0 });
   });
+
+  it('requests title details and availability for the selected region', () => {
+    api.getTitleDetails('tv', 123, 'DO').subscribe();
+
+    const request = httpTesting.expectOne(
+      (candidate) =>
+        candidate.url === `${environments.apiUrl}/titles/tv/123` &&
+        candidate.params.get('region') === 'DO',
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      title: { id: 123, mediaType: 'tv', title: 'Serie', genres: [] },
+      providers: {
+        region: 'DO',
+        link: null,
+        flatrate: [],
+        rent: [],
+        buy: [],
+        free: [],
+        ads: [],
+      },
+    });
+  });
 });

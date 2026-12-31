@@ -52,6 +52,14 @@ La búsqueda tradicional requerirá seleccionar al menos un género. La búsqued
 
 Las credenciales de los servicios externos se mantendrán en el backend y no se expondrán en el cliente.
 
+## API del backend
+
+- `GET /api/genres?type=movie|tv`: géneros del tipo de contenido solicitado.
+- `GET /api/discover?type=movie|tv&genres=28,12&region=DO&page=1`: resultados normalizados y paginados.
+- `GET /api/titles/:type/:id?region=DO`: detalle del título y disponibilidad por región.
+
+El detalle agrupa proveedores en streaming, alquiler, compra, gratis y con anuncios. Si TMDB no ofrece disponibilidad para la región solicitada, las categorías se devuelven vacías.
+
 ## Integraciones y disponibilidad
 
 TMDB proporcionará información de películas, series y géneros. La disponibilidad en plataformas puede variar según el país y cambiar con el tiempo, por lo que se consultará usando la región seleccionada. No se afirmará que un título está disponible en una plataforma sin datos que lo respalden.
@@ -67,16 +75,16 @@ La aplicación no requerirá una cuenta para guardar preferencias. La informaci�
 1. **Fundamentos:** crear el frontend y el backend, configurar TMDB y definir los modelos de películas, series y proveedores.
 2. **Búsqueda:** implementar géneros, filtros, selección de región y presentación de resultados.
 3. **Preferencias locales:** guardar la región, los favoritos y el historial en el navegador.
-4. **Ruleta:** elegir aleatoriamente entre resultados válidos y permitir volver a intentarlo.
-5. **IA:** interpretar descripciones, consultar títulos reales y comunicar claramente cuando no haya resultados.
-6. **Más plataformas:** ampliar las opciones según la disponibilidad de datos por región.
+4. **Detalle y disponibilidad:** consultar información completa y proveedores de streaming de cada título según la región.
+5. **Ruleta:** elegir aleatoriamente entre los resultados de la página actual, sin repetir hasta agotar las opciones de esa ronda.
+6. **IA:** interpretar descripciones, consultar títulos reales y comunicar claramente cuando no haya resultados.
+7. **Más plataformas:** ampliar las opciones según la disponibilidad de datos por región.
 
 ## Pendiente de definir
 
 - Proveedor de IA y sus límites de uso.
 - Filtros exactos que estarán disponibles en la primera versión.
 - Qué información incluirá cada resultado y cómo se enlazará con la plataforma.
-- Reglas para evitar que la ruleta repita opciones.
 - Estrategia para actualizar la caché de consultas externas cuando cambien los datos de las fuentes.
 - Estructura final de la API del backend.
 

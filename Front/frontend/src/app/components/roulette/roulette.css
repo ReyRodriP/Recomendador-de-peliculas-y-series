@@ -1,0 +1,209 @@
+:host {
+  display: contents;
+}
+
+.roulette-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(520px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid rgba(245, 243, 238, 0.14);
+  border-radius: 22px;
+  background: #17171b;
+  color: #f5f3ee;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.62);
+}
+
+.roulette-dialog::backdrop {
+  background: rgba(5, 5, 7, 0.84);
+  backdrop-filter: blur(8px);
+}
+
+.roulette-content {
+  padding: 22px 24px 24px;
+  text-align: center;
+}
+
+.roulette-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  text-align: left;
+}
+
+.roulette-kicker {
+  color: #bda7ff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.roulette-header h2 {
+  margin-top: 5px;
+  font-size: 1.5rem;
+}
+
+.roulette-close {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid rgba(245, 243, 238, 0.12);
+  border-radius: 50%;
+  background: #232229;
+  color: #f5f3ee;
+  cursor: pointer;
+  font-size: 1.4rem;
+}
+
+.roulette-wheel-area {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 26px 0 18px;
+}
+
+.roulette-wheel {
+  display: grid;
+  width: min(250px, 64vw);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 8px solid #302c3a;
+  border-radius: 50%;
+  background: conic-gradient(
+    #c7b6f2 0deg 45deg,
+    #48405a 45deg 90deg,
+    #e9d9a8 90deg 135deg,
+    #7c638f 135deg 180deg,
+    #f0eee7 180deg 225deg,
+    #77669b 225deg 270deg,
+    #bc7d68 270deg 315deg,
+    #403a4d 315deg 360deg
+  );
+  box-shadow:
+    0 0 0 2px rgba(245, 243, 238, 0.16),
+    0 14px 34px rgba(0, 0, 0, 0.42);
+}
+
+.roulette-wheel.spinning {
+  animation: roulette-spin 1500ms cubic-bezier(0.12, 0.72, 0.18, 1) both;
+}
+
+.wheel-pointer {
+  position: absolute;
+  z-index: 1;
+  top: 13px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-top: 22px solid #f5f3ee;
+  border-right: 13px solid transparent;
+  border-left: 13px solid transparent;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
+  transform: translateX(-50%);
+}
+
+.wheel-center {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border: 4px solid #f5f3ee;
+  border-radius: 50%;
+  background: #211d2b;
+  color: #c7b6f2;
+  font-size: 1.6rem;
+}
+
+.roulette-result {
+  min-height: 104px;
+  padding: 14px 10px;
+}
+
+.roulette-result h3 {
+  margin-top: 7px;
+  font-size: 1.25rem;
+}
+
+.roulette-result-meta {
+  margin-top: 7px;
+  color: rgba(245, 243, 238, 0.62);
+  font-size: 0.78rem;
+}
+
+.spin-message {
+  padding-top: 24px;
+  color: #e5dcff;
+}
+
+.view-title-button {
+  min-height: 36px;
+  margin-top: 12px;
+  padding: 0 12px;
+  border: 1px solid rgba(199, 182, 242, 0.34);
+  border-radius: 8px;
+  background: rgba(199, 182, 242, 0.1);
+  color: #e5dcff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.roulette-footer {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(245, 243, 238, 0.1);
+}
+
+.roulette-footer p {
+  color: rgba(245, 243, 238, 0.54);
+  font-size: 0.76rem;
+}
+
+.spin-button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 20px;
+  border: 1px solid #c7b6f2;
+  border-radius: 10px;
+  background: #c7b6f2;
+  color: #17151c;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+}
+
+.spin-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.64;
+}
+
+.roulette-close:focus-visible,
+.view-title-button:focus-visible,
+.spin-button:focus-visible {
+  outline: 2px solid #f5f3ee;
+  outline-offset: 3px;
+}
+
+@keyframes roulette-spin {
+  to {
+    transform: rotate(1800deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .roulette-content {
+    padding: 18px 16px 20px;
+  }
+}

@@ -1,0 +1,159 @@
+<section class="results-page" aria-labelledby="results-title">
+  <div class="results-toolbar">
+    <label class="results-search" role="search">
+      <i class="bx bx-search" aria-hidden="true"></i>
+      <input
+        type="search"
+        aria-label="Buscar entre los resultados cargados"
+        placeholder="Buscar entre los títulos cargados..."
+        [value]="searchTerm()"
+        (input)="setSearchTerm($event)"
+      >
+      @if (searchTerm()) {
+        <button type="button" class="clear-search" aria-label="Limpiar búsqueda" (click)="clearSearch()">
+          <i class="bx bx-x" aria-hidden="true"></i>
+        </button>
+      }
+    </label>
+    <button type="button" class="toolbar-button secondary-button" (click)="openFilters.emit()">
+      <i class="bx bx-slider-alt" aria-hidden="true"></i>
+      <span>Editar filtros</span>
+    </button>
+    <button
+      type="button"
+      class="toolbar-button roulette-button"
+      [disabled]="!results().length"
+      (click)="rouletteRequested.emit()"
+    >
+      <i class="bx bx-disc" aria-hidden="true"></i>
+      <span>Ruleta</span>
+    </button>
+    <button type="button" class="toolbar-button secondary-button new-search-button" (click)="newSearch.emit()">
+      <i class="bx bx-refresh" aria-hidden="true"></i>
+      <span>Nueva búsqueda</span>
+    </button>
+  </div>
+
+  <div class="results-heading">
+    <div>
+      <p class="results-kicker">Tu próxima elección</p>
+      <h1 id="results-title">Resultados</h1>
+      <p class="results-total">
+        {{ totalResults() }}
+        {{ totalResults() === 1 ? 'título encontrado' : 'títulos encontrados' }}
+      </p>
+    </div>
+    <button
+      type="button"
+      class="recommendation-button"
+      disabled
+      title="Las recomendaciones estarán disponibles próximamente"
+    >
+      <i class="bx bx-bulb" aria-hidden="true"></i>
+      <span>Recomendaciones</span>
+      <small>Próximamente</small>
+    </button>
+  </div>
+
+  <div class="results-options">
+    <div class="active-filters" aria-label="Filtros aplicados">
+      <span class="filters-label">Filtros aplicados</span>
+      @for (label of filterLabels(); track label) {
+        <span class="filter-tag">{{ label }}</span>
+      }
+    </div>
+    <label class="sort-control">
+      <span>Ordenar por</span>
+      <select [value]="sort()" (change)="onSortChange($event)">
+        <option value="popularity.desc">Popularidad</option>
+        <option value="vote_average.desc">Mejor valoradas</option>
+        <option [value]="mediaType() === 'movie' ? 'release_date.desc' : 'first_air_date.desc'">
+          Más recientes
+        </option>
+      </select>
+    </label>
+  </div>
+
+  @if (error() && !results().length) {
+    <div class="results-message error-state" role="alert">
+      <p>{{ error() }}</p>
+      <button type="button" class="action-button" (click)="retry.emit()">Reintentar</button>
+    </div>
+  } @else if (loading()) {
+    <div class="results-message loading-state" role="status">
+      <span class="loading-spinner" aria-hidden="true"></span>
+      <span>Cargando resultados...</span>
+    </div>
+  } @else if (!visibleResults().length) {
+    <div class="results-message">
+      <i class="bx bx-search-alt" aria-hidden="true"></i>
+      <p>{{ searchTerm() ? 'No hay títulos cargados que coincidan con la búsqueda.' : 'No se encontraron opciones con esos filtros.' }}</p>
+    </div>
+  } @else {
+    @if (error()) {
+      <div class="results-error" role="alert">
+        <span>{{ error() }}</span>
+        <button type="button" class="action-button" (click)="retry.emit()">Reintentar</button>
+      </div>
+    }
+
+    @if (searchTerm()) {
+      <p class="search-match-count">{{ visibleResults().length }} coincidencias entre los títulos cargados</p>
+    }
+
+    <div class="title-grid">
+      @for (item of visibleResults(); track item.id) {
+        <article class="title-card">
+          <button
+            type="button"
+            class="title-card-button"
+            [attr.aria-label]="'Ver detalles de ' + item.title"
+            (click)="titleSelected.emit(item)"
+          >
+            @if (item.posterUrl) {
+              <img class="title-poster" [src]="item.posterUrl" [alt]="'Póster de ' + item.title" loading="lazy">
+            } @else {
+              <div class="title-poster poster-placeholder" role="img" aria-label="Póster no disponible">
+                <i class="bx bx-movie" aria-hidden="true"></i>
+                <span>Sin póster</span>
+              </div>
+            }
+            <div class="title-details">
+              <div class="title-meta">
+                <span>{{ item.mediaType === 'movie' ? 'Película' : 'Serie' }}</span>
+                <span>{{ item.year ?? 'Sin año' }}</span>
+                <span class="title-rating"><i class="bx bxs-star" aria-hidden="true"></i>{{ item.rating | number:'1.1-1' }}</span>
+              </div>
+              <h2>{{ item.title }}</h2>
+              <p class="title-overview">{{ item.overview || 'Sin descripción disponible.' }}</p>
+            </div>
+          </button>
+        </article>
+      }
+    </div>
+  }
+
+  @if (totalPages() > 1) {
+    <nav class="pagination" aria-label="Paginación de resultados">
+      <button
+        type="button"
+        class="pagination-button"
+        [disabled]="page() <= 1 || loading()"
+        (click)="pageChange.emit(page() - 1)"
+      >
+        <i class="bx bx-chevron-left" aria-hidden="true"></i>
+        Anterior
+      </button>
+      <span class="page-indicator">Página <strong>{{ page() }}</strong> de {{ totalPages() }}</span>
+      <button
+        type="button"
+        class="pagination-button"
+        [disabled]="page() >= totalPages() || loading()"
+        (click)="pageChange.emit(page() + 1)"
+      >
+        Siguiente
+        <i class="bx bx-chevron-right" aria-hidden="true"></i>
+      </button>
+    </nav>
+  }
+</section>

@@ -1,10 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, ElementRef, inject, output, ViewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, inject, output, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../../core/services/api.service';
 import type { DiscoverFilters, Genre, MediaType } from '../../../core/models/movie.model';
 
-type FilterSelection = Pick<DiscoverFilters, 'type' | 'genres' | 'year'>;
+export type FilterSelection = Pick<DiscoverFilters, 'type' | 'genres' | 'year'> & {
+  genreNames: string[];
+};
 
 @Component({
   selector: 'app-filter',
@@ -22,14 +24,15 @@ export class Filter {
   private readonly destroyRef = inject(DestroyRef);
 
   protected activeFilter: 'genres' | 'type' | 'platform' | 'year' | 'rating' = 'genres';
-  protected genres: Genre[] = [];
-  protected genresLoading = false;
-  protected genresError: string | null = null;
+  protected readonly genres = signal<Genre[]>([]);
+  protected readonly genresLoading = signal(false);
+  protected readonly genresError = signal<string | null>(null);
   protected validationMessage: string | null = null;
   protected selectedGenres: number[] = [];
   protected selectedType: MediaType = 'movie';
   protected selectedYear: number | null = null;
   protected readonly maxYear = new Date().getFullYear() + 2;
+  protected readonly genreSkeletons = Array.from({ length: 8 }, (_, index) => index);
 
   constructor() {
     this.loadGenres();
@@ -76,6 +79,11 @@ export class Filter {
     this.setType('movie');
   }
 
+  resetSelection(): void {
+    this.activeFilter = 'genres';
+    this.resetFilters();
+  }
+
   protected applyFilters(): void {
     if (!this.selectedGenres.length) {
       this.validationMessage = 'Selecciona al menos un género para buscar.';
@@ -96,6 +104,9 @@ export class Filter {
     this.applied.emit({
       type: this.selectedType,
       genres: [...this.selectedGenres],
+      genreNames: this.selectedGenres.map(
+        (id) => this.genres().find((genre) => genre.id === id)?.name ?? String(id),
+      ),
       ...(this.selectedYear === null ? {} : { year: this.selectedYear }),
     });
     this.closeModal();
@@ -107,26 +118,27 @@ export class Filter {
 
   private loadGenres(): void {
     const type = this.selectedType;
-    this.genresLoading = true;
-    this.genresError = null;
+    this.genresLoading.set(true);
+    this.genresError.set(null);
     this.api
       .getGenres(type)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (genres) => {
-          if (this.selectedType === type) this.genres = genres;
+          if (this.selectedType === type) this.genres.set(genres);
         },
         error: (error: unknown) => {
           if (this.selectedType === type) {
-            this.genresError =
+            this.genresError.set(
               error instanceof HttpErrorResponse
                 ? (error.error?.error?.message ?? error.message)
-                : 'No se pudieron cargar los géneros.';
-            this.genresLoading = false;
+                : 'No se pudieron cargar los géneros.',
+            );
+            this.genresLoading.set(false);
           }
         },
         complete: () => {
-          if (this.selectedType === type) this.genresLoading = false;
+          if (this.selectedType === type) this.genresLoading.set(false);
         },
       });
   }

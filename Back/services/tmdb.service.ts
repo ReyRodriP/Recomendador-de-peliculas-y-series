@@ -25,6 +25,28 @@ export interface TmdbTitle {
   vote_count?: number;
 }
 
+export interface TmdbTitleDetails {
+  id: number;
+  title?: string;
+  name?: string;
+  original_title?: string;
+  original_name?: string;
+  overview?: string;
+  poster_path: string | null;
+  backdrop_path: string | null;
+  vote_average: number;
+  genres: TmdbGenre[];
+  release_date?: string;
+  first_air_date?: string;
+  original_language?: string;
+  tagline?: string;
+  runtime?: number | null;
+  episode_run_time?: number[];
+  number_of_seasons?: number;
+  status?: string;
+  adult?: boolean;
+}
+
 export interface TmdbPaginated<T> {
   page: number;
   results: T[];
@@ -43,7 +65,7 @@ export interface TmdbConfiguration {
 
 export interface TmdbWatchProvider {
   display_priority: number;
-  logo_path: string;
+  logo_path: string | null;
   provider_id: number;
   provider_name: string;
 }
@@ -78,6 +100,11 @@ export const tmdbService = {
   getGenres(type: MediaType, language = env.defaultLanguage) {
     const path = type === "movie" ? "/genre/movie/list" : "/genre/tv/list";
     return tmdbClient.get<{ genres: TmdbGenre[] }>(path, { language });
+  },
+
+  getTitleDetails(type: MediaType, id: number) {
+    const path = type === "movie" ? `/movie/${id}` : `/tv/${id}`;
+    return tmdbClient.get<TmdbTitleDetails>(path);
   },
 
   discover(type: MediaType, params: DiscoverParams = {}) {

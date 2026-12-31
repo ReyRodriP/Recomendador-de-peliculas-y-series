@@ -1,78 +1,51 @@
 <section class="home-section">
-  
-  <div class="header-section">
+  <header class="header-section">
     <app-navbar></app-navbar>
-  </div>
+  </header>
 
-  <div class="hero-section">
-    <app-hero (openFilters)="openFilterDialog()"></app-hero>
-  </div>
-
-  @if (searched()) {
-    <section class="results-section" aria-live="polite" aria-labelledby="results-title">
-      <header class="results-header">
-        <div>
-          <p class="results-kicker">Tu búsqueda</p>
-          <h2 id="results-title">Resultados</h2>
-        </div>
-        @if (totalResults()) {
-          <span class="results-count">{{ totalResults() }} títulos</span>
-        }
-      </header>
-
-      @if (loading() && !results().length) {
-        <p class="results-message">Cargando resultados...</p>
-      } @else if (error() && !results().length) {
-        <div class="results-message error-state" role="alert">
-          <p>{{ error() }}</p>
-          <button type="button" class="results-action" (click)="retrySearch()">Reintentar</button>
-        </div>
-      } @else if (!results().length) {
-        <p class="results-message">No se encontraron opciones con esos filtros.</p>
-      } @else {
-        @if (error()) {
-          <div class="results-error" role="alert">
-            <span>{{ error() }}</span>
-            <button type="button" class="results-action" (click)="retrySearch()">Reintentar</button>
-          </div>
-        }
-
-        <div class="title-grid">
-          @for (item of results(); track item.id) {
-            <article class="title-card">
-              @if (item.posterUrl) {
-                <img class="title-poster" [src]="item.posterUrl" [alt]="'Póster de ' + item.title" loading="lazy">
-              } @else {
-                <div class="title-poster poster-placeholder" role="img" aria-label="Póster no disponible">
-                  <i class="bx bx-movie" aria-hidden="true"></i>
-                  <span>Sin póster</span>
-                </div>
-              }
-              <div class="title-details">
-                <div class="title-meta">
-                  <span>{{ item.mediaType === 'movie' ? 'Película' : 'Serie' }}</span>
-                  <span>{{ item.year ?? 'Sin año' }}</span>
-                  <span class="title-rating"><i class="bx bxs-star" aria-hidden="true"></i>{{ item.rating | number:'1.1-1' }}</span>
-                </div>
-                <h3>{{ item.title }}</h3>
-                <p class="title-overview">{{ item.overview || 'Sin descripción disponible.' }}</p>
-              </div>
-            </article>
-          }
-        </div>
-
-        @if (loading()) {
-          <p class="results-message">Cargando más resultados...</p>
-        } @else if (currentPage() < totalPages()) {
-          <button type="button" class="load-more-button" (click)="loadMore()">Cargar más</button>
-        }
-      }
-    </section>
+  @if (!searched()) {
+    <div class="hero-section">
+      <app-hero (openFilters)="openFilterDialog()"></app-hero>
+    </div>
+  } @else {
+    <app-search-results
+      [results]="results()"
+      [loading]="loading()"
+      [error]="error()"
+      [page]="currentPage()"
+      [totalPages]="totalPages()"
+      [totalResults]="totalResults()"
+      [mediaType]="mediaType()"
+      [sort]="sort()"
+      [filterLabels]="filterLabels()"
+      (openFilters)="openFilterDialog()"
+      (retry)="retrySearch()"
+      (pageChange)="changePage($event)"
+      (sortChange)="onSortChange($event)"
+      (newSearch)="startNewSearch()"
+      (rouletteRequested)="openRoulette()"
+      (titleSelected)="loadTitleDetails($event)"
+    ></app-search-results>
   }
 
-  <app-filter
-    (applied)="onApplyFilters($event)"
-    (closed)="onFilterDialogClosed()"
-  ></app-filter>
+  <app-filter (applied)="onApplyFilters($event)"></app-filter>
 
+  @if (rouletteOpen()) {
+    <app-roulette
+      [titles]="results()"
+      (closed)="closeRoulette()"
+      (titleSelected)="onRouletteTitleSelected($event)"
+    ></app-roulette>
+  }
+
+  @if (selectedTitle(); as title) {
+    <app-title-details
+      [summary]="title"
+      [details]="titleDetails()"
+      [loading]="detailsLoading()"
+      [error]="detailsError()"
+      (retry)="retryTitleDetails()"
+      (closed)="closeTitleDetails()"
+    ></app-title-details>
+  }
 </section>

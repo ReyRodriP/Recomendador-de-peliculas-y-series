@@ -1,0 +1,59 @@
+<dialog #dialog class="roulette-dialog" aria-labelledby="roulette-title" (close)="onClosed()" (click)="onBackdropClick($event)">
+  <section class="roulette-content">
+    <header class="roulette-header">
+      <div>
+        <p class="roulette-kicker">Deja que el azar decida</p>
+        <h2 id="roulette-title">Ruleta de títulos</h2>
+      </div>
+      <button type="button" class="roulette-close" aria-label="Cerrar ruleta" (click)="close()">
+        <i class="bx bx-x" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <div class="roulette-wheel-area">
+      <span class="wheel-pointer" aria-hidden="true"></span>
+      <div class="roulette-wheel" [class.spinning]="spinning()" aria-hidden="true">
+        <div class="wheel-center"><i class="bx bx-movie-play"></i></div>
+      </div>
+    </div>
+
+    <div class="roulette-result" aria-live="polite">
+      @if (spinning()) {
+        <p class="spin-message">Buscando tu próxima película...</p>
+      } @else if (selectedTitle(); as title) {
+        <p class="roulette-kicker">La ruleta eligió</p>
+        <h3>{{ title.title }}</h3>
+        <p class="roulette-result-meta">
+          {{ title.mediaType === 'movie' ? 'Película' : 'Serie' }}
+          @if (title.year) { · {{ title.year }} }
+          · ★ {{ title.rating | number:'1.1-1' }}
+        </p>
+        <button type="button" class="view-title-button" (click)="titleSelected.emit(title)">
+          Ver detalles
+        </button>
+      } @else {
+        <p>Gira para elegir una opción de esta página de resultados.</p>
+      }
+    </div>
+
+    <footer class="roulette-footer">
+      <p>
+        @if (remainingCount()) {
+          Quedan {{ remainingCount() }} opciones sin elegir en esta ronda.
+        } @else {
+          Ya salieron todas las opciones; al girar comenzará una nueva ronda.
+        }
+      </p>
+      <button
+        type="button"
+        class="spin-button"
+        [class.is-spinning]="spinning()"
+        [disabled]="spinning() || !titles().length"
+        (click)="spin()"
+      >
+        <i class="bx bx-refresh" aria-hidden="true"></i>
+        {{ spinning() ? 'Girando...' : selectedTitle() ? 'Girar de nuevo' : 'Girar la ruleta' }}
+      </button>
+    </footer>
+  </section>
+</dialog>

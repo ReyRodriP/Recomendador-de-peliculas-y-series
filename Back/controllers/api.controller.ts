@@ -2,7 +2,11 @@ import type { Request, Response } from "express";
 import { env } from "../config/env.js";
 import { tmdbService, type MediaType } from "../services/tmdb.service.js";
 import { HttpError } from "../utils/http-error.js";
-import { normalizeTitles } from "../utils/normalize.js";
+import {
+  normalizeTitleDetails,
+  normalizeTitles,
+  normalizeWatchProviders,
+} from "../utils/normalize.js";
 
 function parseMediaType(value: unknown): MediaType {
   if (value === "movie" || value === "tv") return value;
@@ -30,6 +34,17 @@ function parsePage(value: unknown): number {
     throw new HttpError(400, "El parámetro 'page' debe ser un entero entre 1 y 500");
   }
   return page;
+}
+
+function parseTitleId(value: unknown): number {
+  if (typeof value !== "string" || !/^\d+$/.test(value)) {
+    throw new HttpError(400, "El identificador del título debe ser un entero positivo");
+  }
+  const id = Number(value);
+  if (!Number.isSafeInteger(id) || id < 1) {
+    throw new HttpError(400, "El identificador del título debe ser un entero positivo");
+  }
+  return id;
 }
 
 function parseRegion(value: unknown): string {
@@ -96,6 +111,30 @@ export async function getGenres(req: Request, res: Response) {
       id: genre.id,
       name: genre.name,
     })),
+  });
+}
+
+export async function getTitleDetails(req: Request, res: Response) {
+  const type = parseMediaType(req.params.type);
+  const id = parseTitleId(req.params.id);
+  const region = parseRegion(req.query.region);
+  const [details, providerResponse, config] = await Promise.all([
+    tmdbService.getTitleDetails(type, id),
+    tmdbService.getWatchProviders(type, id),
+    tmdbService.getConfiguration(),
+  ]);
+
+  res.json({
+    title: normalizeTitleDetails(
+      details,
+      type,
+      config.images.secure_base_url,
+    ),
+    providers: normalizeWatchProviders(
+      providerResponse.results[region],
+      region,
+      config.images.secure_base_url,
+    ),
   });
 }
 

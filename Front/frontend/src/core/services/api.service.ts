@@ -8,6 +8,7 @@ import type {
   DiscoverResponse,
   Genre,
   MediaType,
+  TitleDetailsResponse,
 } from '../models/movie.model';
 
 @Injectable({ providedIn: 'root' })
@@ -20,6 +21,18 @@ export class ApiService {
     return this.http
       .get<{ genres: Genre[] }>(`${this.apiUrl}/genres`, { params })
       .pipe(map(({ genres }) => genres));
+  }
+
+  getTitleDetails(
+    type: MediaType,
+    id: number,
+    region: string,
+  ): Observable<TitleDetailsResponse> {
+    const params = new HttpParams().set('region', region);
+    return this.http.get<TitleDetailsResponse>(
+      `${this.apiUrl}/titles/${type}/${id}`,
+      { params },
+    );
   }
 
   discover(filters: DiscoverFilters): Observable<DiscoverResponse> {

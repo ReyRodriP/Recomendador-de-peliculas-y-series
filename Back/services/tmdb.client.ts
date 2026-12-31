@@ -1,4 +1,5 @@
 import { env } from "../config/env.js";
+import { HttpError } from "../utils/http-error.js";
 
 type QueryValue = string | number | boolean | undefined | null;
 type QueryParams = Record<string, QueryValue>;
@@ -38,6 +39,9 @@ export class TmdbClient {
 
     if (!response.ok) {
       const body = await response.text();
+      if (response.status === 404) {
+        throw new HttpError(404, "No se encontró el título solicitado");
+      }
       throw new Error(
         `TMDB ${response.status} ${response.statusText} - ${path}: ${body}`
       );
